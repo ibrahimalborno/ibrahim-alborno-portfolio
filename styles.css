@@ -712,3 +712,6 @@ body {isolation:isolate}
 }
 .wheel .cards article {transition:opacity .25s}
 .back-title {color:#e8efdc8c}
+@media(max-width:900px),(max-height:630px) {
+ .back-title {top:calc(var(--drum)/2)}
+}
