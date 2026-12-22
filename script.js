@@ -330,6 +330,8 @@ function runLive(i){
     if(!liveFrames[i]){
       const frame=liveFrames[i]=projectFrame(i);
       frame.className='live';
+      // Windows browsers would draw a scrollbar inside the page.
+      frame.setAttribute('scrolling','no');
       frame.inert=true;
       frame.tabIndex=-1;
       frame.setAttribute('aria-hidden','true');
@@ -727,9 +729,9 @@ function onWheelFace(e){
 function overWheelColumn(e){
  const r=wheelArea();
  const middle=(r.top+r.bottom)/2;
- // The centered deck occupies 40% of the wheel row, including on mobile.
+ // The centered deck occupies 46% of the wheel row, including on mobile.
  return e.clientX>=r.left && e.clientX<=r.right &&
-   Math.abs(e.clientY-middle)<=r.height/.8 &&
+   Math.abs(e.clientY-middle)<=r.height/.92 &&
    !e.target.closest('.wheel-names,.wheel-description');
 }
 stage.addEventListener('wheel',e=>{
