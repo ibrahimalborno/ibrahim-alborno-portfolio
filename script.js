@@ -1,7 +1,7 @@
 // Paste each repository URL between the corresponding quotes.
 const repositories = [
   "", // SOC Analyst Home Lab
-  "", // Multi-Site Network Design
+  "", // Secure Multi-Site Enterprise Network
   "", // Enterprise Hybrid Cloud Security
   "", // LLM Cloud Deployment
   ""  // Commerce Bank Budget App
@@ -523,7 +523,7 @@ deck.setAttribute('role','region');
 deck.setAttribute('aria-label','Projects. Scroll, drag or use arrow keys to turn the wheel.');
 let active=-1,queuedWheel=false;
 // The five physical pages wrap behind the front of the drum.
-const captions=['Security monitoring','Network design','Cloud security','Model deployment','Data analysis'];
+const captions=['Security monitoring','Enterprise network','Cloud security','Model deployment','Data analysis'];
 const backTitle=make('div','back-title');
 backTitle.setAttribute('aria-hidden','true');
 const details=make('div','wheel-description');
