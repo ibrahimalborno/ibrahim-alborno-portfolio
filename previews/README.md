@@ -3,7 +3,7 @@
 The project wheel runs these copies inside its cards. The network card loads
 https://multisite-network-iait.vercel.app directly, so `network` only holds its still. To update one, copy the
 new files over its folder. If the first screen changed, replace `still.webp`
-(1360 x 592 screenshot, saved at 1020 px wide), which shows until the page loads.
+(1360 x 620 screenshot, saved at 1020 px wide), which shows until the page loads.
 
 | Folder | Copied from |
 | --- | --- |
