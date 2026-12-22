@@ -658,9 +658,9 @@ body {isolation:isolate}
 }
 
 /* Larger wheel, with the side columns moved toward the screen edges. */
-.wheel .cards {height:28%;aspect-ratio:2;max-width:50%}
-.page-strip {height:13%}
-.wheel .cards .preview {height:87%}
+.wheel .cards {height:40%;aspect-ratio:2;max-width:50%}
+.page-strip {height:10%}
+.wheel .cards .preview {height:90%}
 @media(min-width:901px) and (min-height:631px) {
  .wheel .wheel-stage {
   --bleed:clamp(0px,calc((100vw - min(88vw,1140px))/2 - 32px),190px);
@@ -670,7 +670,7 @@ body {isolation:isolate}
  .wheel-description {width:min(24%,310px);bottom:9%}
 }
 @media(max-width:900px),(max-height:630px) {
- .wheel .cards {height:28%;max-width:92%}
+ .wheel .cards {height:40%;max-width:92%}
 }
 
 /* Live projects inside the cards and the focus view */
@@ -687,5 +687,5 @@ body {isolation:isolate}
 .full {align-self:center;margin-left:auto;color:var(--lime);font-size:14px}
 @media(max-width:900px),(max-height:630px) {
  /* Keep the far cards out of the text below the wheel. */
- .wheel .cards {clip-path:inset(-128% -12%)}
+ .wheel .cards {clip-path:inset(-75% -4%)}
 }

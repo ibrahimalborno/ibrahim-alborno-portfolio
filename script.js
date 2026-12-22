@@ -625,10 +625,10 @@ function readWheel(){
  queuedWheel=false;
 
  const now=performance.now();
- const dt=Math.min(48,Math.max(1,now-wheelTime));
+ const dt=Math.min(250,Math.max(1,now-wheelTime));
  wheelTime=now;
  const running=visibleWheel&&autoEnabled&&!paused()&&!viewer.open&&!document.hidden&&!drag&&!indexHover&&!indexFocus&&!faceHover&&!deck.matches(':focus-visible')&&!deck.matches(':has(:focus-visible)');
- if(running){const advance=dt/7000;offset+=advance;displayed+=advance;}
+ if(running){const advance=dt/12000;offset+=advance;displayed+=advance;}
  const target=targetTurn();
  if(Math.abs(target-displayed)<.035)autoTurn=false;
  if(easingFrame)cancelAnimationFrame(easingFrame);
@@ -726,9 +726,9 @@ function onWheelFace(e){
 function overWheelColumn(e){
  const r=wheelArea();
  const middle=(r.top+r.bottom)/2;
- // The centered deck occupies 28% of the wheel row, including on mobile.
+ // The centered deck occupies 40% of the wheel row, including on mobile.
  return e.clientX>=r.left && e.clientX<=r.right &&
-   Math.abs(e.clientY-middle)<=r.height/.56 &&
+   Math.abs(e.clientY-middle)<=r.height/.8 &&
    !e.target.closest('.wheel-names,.wheel-description');
 }
 stage.addEventListener('wheel',e=>{
