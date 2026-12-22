@@ -163,14 +163,14 @@ motion.addEventListener("change",syncBanner);
 syncBanner();
 
 
-// Optional project screenshots. Put the image next to index.html and enter
-// its filename between quotes, for example "soc.png". Blank shows the diagram.
-const screenshots = [
-  "", // SOC Analyst Home Lab
-  "", // Multi-Site Network Design
-  "", // Enterprise Hybrid Cloud Security
-  "", // LLM Cloud Deployment
-  ""  // Commerce Bank Budget App
+// Each project runs from its own folder in previews/ (see previews/README.md).
+// The wheel shows still.webp until that project's card is in front.
+const previews=[
+ {src:'previews/soc/index.html',note:'The project site, running live. Its alerts are simulated.'},
+ {src:'previews/network/index.html',note:'The project site, running live. Its results are saved output from the lab.'},
+ {src:'previews/hybrid/index.html',note:'The project site, running live.'},
+ {src:'previews/llm/index.html',note:'The project site, running live.'},
+ {src:'previews/budget/index.html#/spending-breakdown',note:'The app\u2019s own interface with sample data. Sign in and AI chat are turned off here.'}
 ];
 const one=(selector,root=document)=>root.querySelector(selector);
 const all=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
@@ -181,7 +181,7 @@ const make=(tag,cls,text)=>{
   return el;
 };
 
-// Illustrations use sample data, independent of the real project screenshots.
+// Illustrations use sample data, independent of the live previews.
 const sketches=[
  ['Event monitoring','Log collection','Login attempts','Port scans'],
  ['Site connectivity','Local VLANs','Routing','VPN tunnel'],
@@ -236,7 +236,13 @@ viewer.addEventListener('click',e=>{
   const r=viewer.getBoundingClientRect();
   if(e.target===viewer && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))viewer.close();
 });
-function showProject(i,photo){
+function projectFrame(i){
+  const frame=make('iframe','');
+  frame.src=previews[i].src;
+  frame.title=one('h3',projects[i]).textContent+' live preview';
+  return frame;
+}
+function showProject(i){
   const heading=one('h3',projects[i]).textContent;
   const close=make('button','dismiss','Close ×');
   close.onclick=()=>closeDetail();
@@ -246,13 +252,28 @@ function showProject(i,photo){
   const scene=make('div','scene');
   const options=make('div','options');
   const note=make('p','note');
-  const choices=[...sketches[i]];
-  if(photo)choices.unshift('Screenshot');
+  const choices=['Live project',...sketches[i]];
+  const frame=projectFrame(i);
+  frame.addEventListener('load',()=>{
+    const page=frame.contentDocument;
+    if(!page)return;
+    // GitHub and other sites refuse to open inside a frame.
+    page.addEventListener('click',e=>{
+      const a=e.target.closest?.('a[href]');
+      if(a&&/^https?:/.test(a.href)&&a.origin!==location.origin){a.target='_blank';a.rel='noopener'}
+    },true);
+    page.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&!page.querySelector('dialog[open]'))closeDetail();
+    });
+  });
+  const full=make('a','full','Open full page ↗');
+  full.href=previews[i].src;
+  full.target='_blank';
   function select(index){
-    const k=index-(photo?1:0);
-    if(k<0)scene.replaceChildren(photo.cloneNode());
-    else scene.innerHTML=diagram(i,k-1);
-    note.textContent=k<0?'Project screenshot':'Concept illustration · Select a label to highlight it.';
+    const live=index===0;
+    if(live)scene.replaceChildren(frame);
+    else scene.innerHTML=diagram(i,index-2);
+    note.textContent=live?previews[i].note:'Concept illustration · Select a label to highlight it.';
     all('button',options).forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
   }
   choices.forEach((name,j)=>{
@@ -260,6 +281,7 @@ function showProject(i,photo){
     b.onclick=()=>select(j);
     options.append(b);
   });
+  options.append(full);
   viewer.replaceChildren(close,title,scene,options,note,make('p','',one('p',projects[i]).textContent));
   select(0);
   viewer.showModal();
@@ -269,19 +291,73 @@ projects.forEach((card,i)=>{
   const launch=make('button','preview');
   const scene=make('div','scene');
   scene.innerHTML=diagram(i);
-  const hint=make('span','hint','Explore diagram ↗');
+  const hint=make('span','hint','Open live preview ↗');
   launch.append(scene,hint);
-  launch.setAttribute('aria-label','Explore '+one('h3',card).textContent);
+  launch.setAttribute('aria-label','Open live preview of '+one('h3',card).textContent);
   one('h3',card).after(launch);
-  let photo=null;
-  if(screenshots[i]){
-    const img=new Image();
-    img.alt=one('h3',card).textContent+' screenshot';
-    img.onload=()=>{photo=img;scene.replaceChildren(img);hint.textContent='View project ↗'};
-    img.src=screenshots[i];
-  }
-  launch.onclick=()=>showProject(i,photo);
+  const still=new Image();
+  still.alt='';
+  still.onload=()=>scene.replaceChildren(still);
+  still.src=previews[i].src.replace(/index\.html.*/,'still.webp');
+  launch.onclick=()=>showProject(i);
 });
+
+// Run the front project inside its card. Hidden frames stop animating.
+const frameWidth=1360;
+const liveFrames=[];
+let liveIndex=-1,liveTimer,tourFrame=0;
+function fitFrame(i){
+  const scene=one('.preview .scene',projects[i]);
+  const scale=scene.clientWidth/frameWidth;
+  if(!scale)return;
+  liveFrames[i].style.height=scene.clientHeight/scale+'px';
+  liveFrames[i].style.transform='scale('+scale+')';
+}
+function runLive(i){
+  if(i===liveIndex)return;
+  stopTour();
+  liveFrames[liveIndex]?.classList.remove('on');
+  liveIndex=i;
+  clearTimeout(liveTimer);
+  if(i<0)return;
+  // Skip cards that only pass by during a fast turn.
+  liveTimer=setTimeout(()=>{
+    if(!liveFrames[i]){
+      const frame=liveFrames[i]=projectFrame(i);
+      frame.className='live';
+      frame.inert=true;
+      frame.tabIndex=-1;
+      frame.setAttribute('aria-hidden','true');
+      // Give scripts a moment to draw before covering the still.
+      frame.addEventListener('load',()=>setTimeout(()=>frame.classList.add('ready'),500));
+      one('.preview',projects[i]).append(frame);
+    }
+    liveFrames[i].classList.add('on');
+    fitFrame(i);
+  },220);
+}
+// Resting the pointer on the wheel scrolls slowly through the front project.
+function startTour(){
+  stopTour();
+  let last=performance.now()+600,top=0;
+  const step=now=>{
+    const page=liveFrames[liveIndex]?.contentWindow;
+    if(now>last){
+      top+=(now-last)*.12;
+      last=now;
+      try{page?.scrollTo({top,behavior:'instant'})}catch{return}
+    }
+    tourFrame=requestAnimationFrame(step);
+  };
+  tourFrame=requestAnimationFrame(step);
+}
+function stopTour(){
+  if(!tourFrame)return;
+  cancelAnimationFrame(tourFrame);
+  tourFrame=0;
+  try{liveFrames[liveIndex]?.contentWindow?.scrollTo({top:0,behavior:'instant'})}catch{}
+}
+window.addEventListener('resize',()=>liveFrames.forEach((_,i)=>fitFrame(i)));
 
 
 // Accelerate only the decorative layers. The five links never move.
@@ -447,7 +523,9 @@ const sideTitle=make('h3','');
 const sideCopy=make('p','');
 const sideTopics=make('div','topics');
 const sideRepo=make('a','wheel-repo','GitHub ↗');
-details.append(sideTitle,sideCopy,sideTopics,sideRepo);
+const sideOpen=make('button','wheel-open','Open live preview ↗');
+sideOpen.onclick=()=>showProject(active);
+details.append(sideTitle,sideCopy,sideTopics,sideOpen,sideRepo);
 stage.append(backTitle,details);
 projects.forEach((card,i)=>{
  const strip=make('div','page-strip');
@@ -505,6 +583,7 @@ function paintWheel(position){
    const repo=one('.repo',current);
    sideRepo.hidden=!repo.href;
    if(repo.href)sideRepo.href=repo.href;
+   syncLive();
    if(!paused() && details.animate){
      details.animate([{opacity:.32,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
    }
@@ -513,7 +592,7 @@ function paintWheel(position){
  projects.forEach((card,i)=>{
    const d=wrapIndex(i-angle+projects.length/2)-projects.length/2,m=Math.abs(d);
    const theta=d*.45;
-   const y=254*Math.sin(theta);
+   const y=232*Math.sin(theta);
    const scale=1-.52*(1-Math.cos(theta));
    const wrap=clamp((2.5-m)*2);
    card.style.visibility='visible';
@@ -525,6 +604,9 @@ function paintWheel(position){
    card.style.zIndex=String(Math.round(10000-3500*m));
    card.style.transform='translateY('+y+'%) scale('+scale+') rotateX('+(-theta*180/Math.PI)+'deg)';
  });
+}
+function syncLive(){
+ runLive(visibleWheel&&!paused()&&!viewer.open&&!document.hidden?active:-1);
 }
 // Only direct wheel interaction changes the rotation offset.
 const wrapIndex=n=>((n%projects.length)+projects.length)%projects.length;
@@ -538,7 +620,7 @@ function readWheel(){
  const dt=Math.min(48,Math.max(1,now-wheelTime));
  wheelTime=now;
  const running=visibleWheel&&autoEnabled&&!paused()&&!viewer.open&&!document.hidden&&!drag&&!indexHover&&!indexFocus&&!faceHover&&!deck.matches(':focus-visible')&&!deck.matches(':has(:focus-visible)');
- if(running){const advance=dt/3000;offset+=advance;displayed+=advance;}
+ if(running){const advance=dt/4500;offset+=advance;displayed+=advance;}
  const target=targetTurn();
  if(Math.abs(target-displayed)<.035)autoTurn=false;
  if(easingFrame)cancelAnimationFrame(easingFrame);
@@ -618,6 +700,7 @@ function scheduleTurn(){
  autoplay.setAttribute('aria-label',autoplay.title);
  const r=wheelArea();
  visibleWheel=r.top>=0&&r.bottom<=innerHeight;
+ syncLive();
  if(!easingFrame&&!queuedWheel){queuedWheel=true;requestAnimationFrame(readWheel)}
 
 }
@@ -635,9 +718,9 @@ function onWheelFace(e){
 function overWheelColumn(e){
  const r=wheelArea();
  const middle=(r.top+r.bottom)/2;
- // The centered deck occupies 22% of the wheel row, including on mobile.
+ // The centered deck occupies 28% of the wheel row, including on mobile.
  return e.clientX>=r.left && e.clientX<=r.right &&
-   Math.abs(e.clientY-middle)<=r.height/.44 &&
+   Math.abs(e.clientY-middle)<=r.height/.56 &&
    !e.target.closest('.wheel-names,.wheel-description');
 }
 stage.addEventListener('wheel',e=>{
@@ -652,6 +735,7 @@ window.addEventListener('scroll',()=>{autoTurn=false;clearTimeout(settleTimer);s
 function setFaceHover(value){
  if(value===faceHover)return;
  faceHover=value;
+ if(value&&!paused())startTour();else stopTour();
  if(value&&!drag&&!indexHover&&!autoTurn){
    offset=displayed;
  }
