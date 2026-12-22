@@ -661,20 +661,24 @@ body {isolation:isolate}
 /* --drum is the wheel's full height. Every page keeps a 2:1 shape, so its still
    and its live preview always line up. */
 .wheel .wheel-stage {--drum:clamp(420px,calc(100svh - 175px),1100px)}
-.wheel .cards {width:min(50%,calc(var(--drum)*.8));height:auto;max-width:none;aspect-ratio:2}
+.wheel .cards {width:min(50%,calc(var(--drum)*.92));height:auto;max-width:none;aspect-ratio:2;left:-1%}
+@media(min-width:1201px) {
+ .wheel .cards {width:min(53.5%,calc(var(--drum)*.92));left:-2.25%}
+}
 .page-strip {height:10%}
 .wheel .cards .preview {height:90%}
 @media(min-width:901px) and (min-height:631px) {
  .wheel .wheel-stage {
-  --bleed:clamp(0px,calc((100vw - min(88vw,1140px))/2 - 32px),190px);
+  --bleed:clamp(0px,calc((100vw - min(88vw,1140px))/2 - 26px),240px);
   margin-inline:calc(-1*var(--bleed));
  }
  .wheel-names {width:23%}
+ .project-name {font-size:clamp(11px,.85vw,13px)}
  .wheel-description {width:min(24%,310px);bottom:9%}
 }
 @media(max-width:900px),(max-height:630px) {
  .wheel .wheel-stage {--drum:clamp(260px,53svh,610px)}
- .wheel .cards {width:min(92%,calc(var(--drum)*.8));height:auto}
+ .wheel .cards {width:min(92%,calc(var(--drum)*.92));left:0}
 }
 
 /* Live projects inside the cards and the focus view */
