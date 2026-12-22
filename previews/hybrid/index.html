@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Hybrid Cloud Security Engineering Lab</title>
+<meta name="description" content="Enterprise hybrid cloud security lab integrating Ubuntu Linux, AWS, Azure, Terraform, secure networking, IAM, automation, and threat detection.">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./script.js"></script>
+</head>
+<body>
+<header><b>Ibrahim Alborno</b><nav><a href="#plan">Plan</a><a href="#phases">Phases</a><a href="#tools">Tools</a></nav><a class="pill" href="https://github.com/ibrahimalborno/enterprise-hybrid-cloud-security-engineering-lab">GitHub ↗</a></header>
+<main>
+<div class="hero">
+<div><small>PROJECT / CLOUD SECURITY</small>
+<h1>Enterprise <mark>Hybrid Cloud</mark> Security Engineering Lab</h1>
+<p>Enterprise hybrid cloud security lab integrating Ubuntu Linux, AWS, Azure, Terraform, secure networking, IAM, automation, and threat detection.</p>
+<div class="actions"><a class="pill dark" href="#diagram">Explore the diagram ↓</a><strong>In progress — Phase 1.</strong></div></div>
+<svg viewBox="0 0 400 440" aria-hidden="true">
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#aaa"/></pattern>
+<g id="plate" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+<path d="M35 0L200 82 365 0V26L200 108 35 26Z" fill="currentColor"/>
+<path d="M35 0L200 82V108L35 26Z" fill="#faf8f5"/>
+<path d="M35 0L200 -82 365 0 200 82Z"/>
+<path d="M56 21l33 16m7 4 12 6" stroke-width="5"/>
+<path d="M322 34l22 -11" stroke="#ccff00" stroke-width="5"/></g></defs>
+<rect width="400" height="440" rx="60" fill="url(#grid)"/>
+<use href="#plate" y="312" fill="#faf8f5"/>
+<use href="#plate" y="214" fill="#ccff00"/>
+<use href="#plate" y="116" fill="#faf8f5"/>
+<g transform="translate(200 116) scale(1 .5) rotate(-45)" stroke="currentColor" stroke-width="5" fill="#ccff00">
+<path d="M-24 -10V-30a24 24 0 0 1 48 0V-10" fill="none" stroke-width="10"/>
+<rect x="-40" y="-12" width="80" height="66" rx="9"/><circle cy="16" r="6" fill="currentColor"/><path d="M0 16V34"/></g></svg>
+</div>
+<section id="plan"><small>01 / Architecture</small><h2>The plan</h2>
+<div class="cards">
+<article><h3>On-premises</h3>I’m using a Dell Vostro 7500 with Ubuntu Desktop 24.04 LTS for Linux administration and hardening.</article>
+<article><h3>Cloud</h3>I plan to use an AWS VPC and an Azure VNet with public and private subnets in each cloud.</article>
+<article><h3>Secure VPNs</h3>I plan to connect my local lab to both clouds and limit access to private resources to VPN connections.</article></div></section>
+<section><small>02 / Permissions</small><h2>Identity and access</h2>
+<div class="cards"><article><h3>AWS IAM</h3>I’ll limit AWS permissions to what each workload needs.</article>
+<article><h3>Azure RBAC</h3>I’ll use role-based access control to give each Azure workload only the access it needs.</article></div></section>
+<section id="diagram"><small>03 / Architecture</small><h2>Plan diagram</h2>
+<p>Plan diagram — interactive. Build in progress.</p>
+<p>Select either side to trace its planned connection.</p>
+<div class="map">
+<button aria-pressed="false" data-route="I plan to connect my Ubuntu workstation to the AWS VPC and Azure VNet through Secure VPNs.">On-premises<span>Dell Vostro 7500 · Ubuntu Linux</span><span>Docker · SSH · Monitoring</span><span>Terraform · Ansible · GitHub / CI/CD</span></button>
+<b>Secure VPNs</b>
+<button aria-pressed="false" data-route="I plan to reach private AWS and Azure resources from my on-premises lab only through Secure VPNs.">Cloud<span>AWS VPC · EC2 · IAM · KMS</span><span>Azure VNet · VMs · RBAC · Key Vault</span></button>
+</div><p id="route" aria-live="polite"></p></section>
+<section id="phases"><small>04 / Roadmap</small><h2>Phase tracker</h2><strong>In progress — Phase 1.</strong>
+<ol>
+<li><small>Phase 1</small>Linux Administration and Hardening<b>Current</b></li>
+<li><small>Phase 2</small>Networking and Linux Infrastructure<b>Planned</b></li>
+<li><small>Phase 3</small>Scripting and Automation<b>Planned</b></li>
+<li><small>Phase 4</small>AWS Infrastructure and Security<b>Planned</b></li>
+<li><small>Phase 5</small>Microsoft Azure Security<b>Planned</b></li>
+<li><small>Phase 6</small>Hybrid Cloud Connectivity<b>Planned</b></li>
+<li><small>Phase 7</small>Infrastructure as Code and DevSecOps<b>Planned</b></li>
+<li><small>Phase 8</small>Container and Kubernetes Security<b>Planned</b></li>
+<li><small>Phase 9</small>Security Monitoring and Incident Response<b>Planned</b></li>
+<li><small>Phase 10</small>Final Integration and Validation<b>Planned</b></li></ol></section>
+<section><small>05 / Evidence</small><h2>Phase 1 checklist</h2>
+<p>I’ll add sanitized evidence and results here. My README records the first four milestones.</p>
+<div class="checks">
+<article><small>01</small><h3>Verify Linux compatibility on the Dell Vostro 7500</h3><p>Hardware compatibility check output</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>02</small><h3>Prepare Ubuntu installation media</h3><p>Screenshot of the prepared media</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>03</small><h3>Configure the storage controller for Linux</h3><p>Screenshot of the controller setting</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>04</small><h3>Install Ubuntu Desktop 24.04 LTS</h3><p>Screenshot showing the installed Ubuntu version</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>05</small><h3>Update packages</h3><p>Package update command output</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>06</small><h3>Verify drivers and hardware</h3><p>Driver and hardware check output</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>07</small><h3>Set up development tools</h3><p>Development tool setup output</p><code>Result [FILL FROM RUN]</code></article>
+<article><small>08</small><h3>Establish a Linux security baseline</h3><p>Screenshot of the baseline settings</p><code>Result [FILL FROM RUN]</code></article></div></section>
+<section id="tools"><small>06 / Toolkit</small><h2>Tools</h2>
+<p>My plan includes these tools and technologies across the ten phases.</p>
+<div class="tools"><span>Ubuntu Linux</span><span>SSH</span><span>UFW</span><span>Wireshark</span><span>tcpdump</span><span>AWS</span><span>Microsoft Azure</span><span>Python</span><span>Bash</span><span>Git</span><span>GitHub Actions</span><span>Terraform</span><span>Ansible</span><span>Docker</span><span>Kubernetes</span><span>Nginx</span><span>Trivy</span><span>Checkov</span><span>Wazuh</span></div></section>
+</main>
+<footer><b>Ibrahim Alborno</b><span>Back to portfolio [ADD URL]</span><a class="pill" href="https://github.com/ibrahimalborno/enterprise-hybrid-cloud-security-engineering-lab">GitHub ↗</a></footer>
+</body>
+</html>

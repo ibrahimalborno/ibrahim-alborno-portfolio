@@ -656,3 +656,36 @@ body {isolation:isolate}
 .sphere:not(.compact) .node:is(:hover,:focus-visible)::after {
  visibility:visible;opacity:1;transform:none;
 }
+
+/* Larger wheel, with the side columns moved toward the screen edges. */
+.wheel .cards {height:28%;aspect-ratio:2;max-width:50%}
+.page-strip {height:13%}
+.wheel .cards .preview {height:87%}
+@media(min-width:901px) and (min-height:631px) {
+ .wheel .wheel-stage {
+  --bleed:clamp(0px,calc((100vw - min(88vw,1140px))/2 - 32px),190px);
+  margin-inline:calc(-1*var(--bleed));
+ }
+ .wheel-names {width:23%}
+ .wheel-description {width:min(24%,310px);bottom:9%}
+}
+@media(max-width:900px),(max-height:630px) {
+ .wheel .cards {height:28%;max-width:92%}
+}
+
+/* Live projects inside the cards and the focus view */
+.wheel .cards .preview {position:relative;overflow:hidden}
+.wheel .scene img {object-fit:cover;object-position:top}
+.live {position:absolute;top:0;left:0;width:1360px;border:0;transform-origin:0 0;pointer-events:none;display:none;opacity:0;background:#fff}
+.live.on {display:block}
+.live.ready {opacity:1;transition:opacity .35s}
+.wheel-open {display:block;margin-top:14px;padding:9px 15px;border:1px solid #d1ff0080;border-radius:30px;background:#16220d;color:white;font:14px Arial}
+.wheel-open:hover {background:var(--lime);color:#101600}
+.wheel-repo {display:inline-block;margin-top:10px}
+.wheel-repo[hidden] {display:none}
+.viewer .scene iframe {display:block;width:100%;height:clamp(300px,62vh,900px);border:0;background:#fff}
+.full {align-self:center;margin-left:auto;color:var(--lime);font-size:14px}
+@media(max-width:900px),(max-height:630px) {
+ /* Keep the far cards out of the text below the wheel. */
+ .wheel .cards {clip-path:inset(-128% -12%)}
+}
