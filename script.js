@@ -601,8 +601,8 @@ function paintWheel(position){
    }
  }
  const angle=paused()?page:position;
- // See-through pages show the title behind them, and turn solid under the pointer.
- const glass=faceHover?1:.8;
+ // Moving pages show the title behind them. They turn solid at each stop and under the pointer.
+ const glass=faceHover?1:.8+.2*clamp((.05-Math.abs(angle-Math.round(angle)))/.035);
  projects.forEach((card,i)=>{
    const d=wrapIndex(i-angle+projects.length/2)-projects.length/2,m=Math.abs(d);
    const theta=d*.45;
@@ -636,6 +636,22 @@ const wrapIndex=n=>((n%projects.length)+projects.length)%projects.length;
 let offset=0,autoTurn=false,autoEnabled=true,settleTimer;
 const targetTurn=()=>offset;
 let displayed=0, wheelTime=0, easingFrame=0;
+// Each page stops flat for STOP_MS, then the wheel glides to the next one over TRAVEL_MS.
+const STOP_MS=2000,TRAVEL_MS=10000;
+let stopLeft=STOP_MS;
+const glide=t=>t-.6*Math.sin(2*Math.PI*t)/(2*Math.PI);
+function advanceWheel(dt){
+ if(Math.abs(offset-displayed)>.0008)return;
+ if(stopLeft>0){stopLeft-=dt;return}
+ const from=Math.floor(offset+1e-6),done=offset-from;
+ // Find how far through the glide this position is, so it can resume from anywhere.
+ let low=0,high=1;
+ for(let i=0;i<24;i++){const mid=(low+high)/2;if(glide(mid)<done)low=mid;else high=mid}
+ const t=low+dt/TRAVEL_MS;
+ if(t>=1){offset=from+1;stopLeft=STOP_MS}
+ else offset=from+glide(t);
+ displayed=offset;
+}
 function readWheel(){
  queuedWheel=false;
 
@@ -643,7 +659,7 @@ function readWheel(){
  const dt=Math.min(250,Math.max(1,now-wheelTime));
  wheelTime=now;
  const running=visibleWheel&&autoEnabled&&!paused()&&!viewer.open&&!document.hidden&&!drag&&!indexHover&&!indexFocus&&!faceHover&&!deck.matches(':focus-visible')&&!deck.matches(':has(:focus-visible)');
- if(running){const advance=dt/12000;offset+=advance;displayed+=advance;}
+ if(running)advanceWheel(dt);
  const target=targetTurn();
  if(Math.abs(target-displayed)<.035)autoTurn=false;
  if(easingFrame)cancelAnimationFrame(easingFrame);
@@ -731,6 +747,7 @@ function turnTo(value,automatic=false){
  clearTimeout(settleTimer);
  autoTurn=automatic;
  offset=value;
+ stopLeft=STOP_MS;
  readWheel();
  scheduleTurn();
 }
