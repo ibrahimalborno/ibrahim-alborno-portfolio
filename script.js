@@ -163,13 +163,13 @@ motion.addEventListener("change",syncBanner);
 syncBanner();
 
 
-// Each project runs from its own folder in previews/ (see previews/README.md).
-// The wheel shows still.webp until that project's card is in front.
+// Projects run from their own site or from a folder in previews/ (see previews/README.md).
+// null keeps the diagram. The wheel shows still.webp until that project's card is in front.
 const previews=[
  {src:'previews/soc/index.html',note:'The project site, running live. Its alerts are simulated.'},
- {src:'previews/network/index.html',note:'The project site, running live. Its results are saved output from the lab.'},
+ {src:'https://multisite-network-iait.vercel.app/',still:'previews/network/still.webp',note:'The project site, running live. Its results are saved output from the lab.'},
  {src:'previews/hybrid/index.html',note:'The project site, running live.'},
- {src:'previews/llm/index.html',note:'The project site, running live.'},
+ null, // LLM Cloud Deployment keeps its diagram for now
  {src:'previews/budget/index.html#/spending-breakdown',note:'The app\u2019s own interface with sample data. Sign in and AI chat are turned off here.'}
 ];
 const one=(selector,root=document)=>root.querySelector(selector);
@@ -236,6 +236,7 @@ viewer.addEventListener('click',e=>{
   const r=viewer.getBoundingClientRect();
   if(e.target===viewer && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))viewer.close();
 });
+const openLabel=i=>previews[i]?'Open live preview ↗':'Explore diagram ↗';
 function projectFrame(i){
   const frame=make('iframe','');
   frame.src=previews[i].src;
@@ -252,9 +253,11 @@ function showProject(i){
   const scene=make('div','scene');
   const options=make('div','options');
   const note=make('p','note');
-  const choices=['Live project',...sketches[i]];
-  const frame=projectFrame(i);
-  frame.addEventListener('load',()=>{
+  const preview=previews[i];
+  const choices=[...sketches[i]];
+  if(preview)choices.unshift('Live project');
+  const frame=preview&&projectFrame(i);
+  frame?.addEventListener('load',()=>{
     const page=frame.contentDocument;
     if(!page)return;
     // GitHub and other sites refuse to open inside a frame.
@@ -266,14 +269,11 @@ function showProject(i){
       if(e.key==='Escape'&&!e.defaultPrevented&&!page.querySelector('dialog[open]'))closeDetail();
     });
   });
-  const full=make('a','full','Open full page ↗');
-  full.href=previews[i].src;
-  full.target='_blank';
   function select(index){
-    const live=index===0;
+    const live=preview&&index===0;
     if(live)scene.replaceChildren(frame);
-    else scene.innerHTML=diagram(i,index-2);
-    note.textContent=live?previews[i].note:'Concept illustration · Select a label to highlight it.';
+    else scene.innerHTML=diagram(i,index-(preview?2:1));
+    note.textContent=live?preview.note:'Concept illustration · Select a label to highlight it.';
     all('button',options).forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
   }
   choices.forEach((name,j)=>{
@@ -281,7 +281,12 @@ function showProject(i){
     b.onclick=()=>select(j);
     options.append(b);
   });
-  options.append(full);
+  if(preview){
+    const full=make('a','full','Open full page ↗');
+    full.href=preview.src;
+    full.target='_blank';
+    options.append(full);
+  }
   viewer.replaceChildren(close,title,scene,options,note,make('p','',one('p',projects[i]).textContent));
   select(0);
   viewer.showModal();
@@ -291,15 +296,16 @@ projects.forEach((card,i)=>{
   const launch=make('button','preview');
   const scene=make('div','scene');
   scene.innerHTML=diagram(i);
-  const hint=make('span','hint','Open live preview ↗');
+  const hint=make('span','hint',openLabel(i));
   launch.append(scene,hint);
-  launch.setAttribute('aria-label','Open live preview of '+one('h3',card).textContent);
+  launch.setAttribute('aria-label',(previews[i]?'Open live preview of ':'Explore ')+one('h3',card).textContent);
   one('h3',card).after(launch);
+  launch.onclick=()=>showProject(i);
+  if(!previews[i])return;
   const still=new Image();
   still.alt='';
   still.onload=()=>scene.replaceChildren(still);
-  still.src=previews[i].src.replace(/index\.html.*/,'still.webp');
-  launch.onclick=()=>showProject(i);
+  still.src=previews[i].still||previews[i].src.replace(/index\.html.*/,'still.webp');
 });
 
 // Run the front project inside its card. Hidden frames stop animating.
@@ -319,7 +325,7 @@ function runLive(i){
   liveFrames[liveIndex]?.classList.remove('on');
   liveIndex=i;
   clearTimeout(liveTimer);
-  if(i<0)return;
+  if(!previews[i])return;
   // Skip cards that only pass by during a fast turn.
   liveTimer=setTimeout(()=>{
     if(!liveFrames[i]){
@@ -337,6 +343,7 @@ function runLive(i){
   },220);
 }
 // Resting the pointer on the wheel scrolls slowly through the front project.
+// Browsers block this for projects hosted on another address.
 function startTour(){
   stopTour();
   let last=performance.now()+600,top=0;
@@ -523,7 +530,7 @@ const sideTitle=make('h3','');
 const sideCopy=make('p','');
 const sideTopics=make('div','topics');
 const sideRepo=make('a','wheel-repo','GitHub ↗');
-const sideOpen=make('button','wheel-open','Open live preview ↗');
+const sideOpen=make('button','wheel-open');
 sideOpen.onclick=()=>showProject(active);
 details.append(sideTitle,sideCopy,sideTopics,sideOpen,sideRepo);
 stage.append(backTitle,details);
@@ -580,6 +587,7 @@ function paintWheel(position){
    sideTitle.textContent=one('h3',current).textContent;
    sideCopy.textContent=one('p',current).textContent;
    sideTopics.textContent=topics[page];
+   sideOpen.textContent=openLabel(page);
    const repo=one('.repo',current);
    sideRepo.hidden=!repo.href;
    if(repo.href)sideRepo.href=repo.href;
