@@ -315,8 +315,7 @@ let liveIndex=-1,liveTimer,tourFrame=0;
 function fitFrame(i){
   const scene=one('.preview .scene',projects[i]);
   const scale=scene.clientWidth/frameWidth;
-  if(!scale)return;
-  liveFrames[i].style.height=scene.clientHeight/scale+'px';
+  if(!scale||!liveFrames[i])return;
   liveFrames[i].style.transform='scale('+scale+')';
 }
 function runLive(i){
@@ -364,7 +363,9 @@ function stopTour(){
   tourFrame=0;
   try{liveFrames[liveIndex]?.contentWindow?.scrollTo({top:0,behavior:'instant'})}catch{}
 }
-window.addEventListener('resize',()=>liveFrames.forEach((_,i)=>fitFrame(i)));
+const fitFrames=()=>liveFrames.forEach((_,i)=>fitFrame(i));
+if(window.ResizeObserver)new ResizeObserver(fitFrames).observe(one('#projects .cards'));
+else window.addEventListener('resize',fitFrames);
 
 
 // Accelerate only the decorative layers. The five links never move.

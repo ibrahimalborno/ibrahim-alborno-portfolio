@@ -658,7 +658,10 @@ body {isolation:isolate}
 }
 
 /* Larger wheel, with the side columns moved toward the screen edges. */
-.wheel .cards {height:40%;aspect-ratio:2;max-width:50%}
+/* --drum is the wheel's full height. Every page keeps a 2:1 shape, so its still
+   and its live preview always line up. */
+.wheel .wheel-stage {--drum:clamp(420px,calc(100svh - 175px),1100px)}
+.wheel .cards {width:min(50%,calc(var(--drum)*.8));height:auto;max-width:none;aspect-ratio:2}
 .page-strip {height:10%}
 .wheel .cards .preview {height:90%}
 @media(min-width:901px) and (min-height:631px) {
@@ -670,13 +673,14 @@ body {isolation:isolate}
  .wheel-description {width:min(24%,310px);bottom:9%}
 }
 @media(max-width:900px),(max-height:630px) {
- .wheel .cards {height:40%;max-width:92%}
+ .wheel .wheel-stage {--drum:clamp(260px,53svh,610px)}
+ .wheel .cards {width:min(92%,calc(var(--drum)*.8));height:auto}
 }
 
 /* Live projects inside the cards and the focus view */
 .wheel .cards .preview {position:relative;overflow:hidden}
-.wheel .scene img {object-fit:cover;object-position:top}
-.live {position:absolute;top:0;left:0;width:1360px;border:0;transform-origin:0 0;pointer-events:none;display:none;opacity:0;background:#fff}
+.wheel .scene img {height:auto;aspect-ratio:auto;object-fit:fill}
+.live {position:absolute;top:0;left:0;width:1360px;height:620px;border:0;transform-origin:0 0;pointer-events:none;display:none;opacity:0;background:#fff}
 .live.on {display:block}
 .live.ready {opacity:1;transition:opacity .35s}
 .wheel-open {display:block;margin-top:14px;padding:9px 15px;border:1px solid #d1ff0080;border-radius:30px;background:#16220d;color:white;font:14px Arial}
@@ -687,5 +691,8 @@ body {isolation:isolate}
 .full {align-self:center;margin-left:auto;color:var(--lime);font-size:14px}
 @media(max-width:900px),(max-height:630px) {
  /* Keep the far cards out of the text below the wheel. */
- .wheel .cards {clip-path:inset(-75% -4%)}
+ .wheel .cards {clip-path:inset(calc(50% - var(--drum)/2) -4%)}
+}
+@media(max-height:550px) {
+ .wheel .wheel-stage {--drum:70svh}
 }
