@@ -587,6 +587,7 @@ function paintWheel(position){
    });
    const current=projects[page];
    backTitle.textContent=captions[page];
+   fitBackTitle();
    sideTitle.textContent=one('h3',current).textContent;
    sideCopy.textContent=one('p',current).textContent;
    sideTopics.textContent=topics[page];
@@ -600,6 +601,8 @@ function paintWheel(position){
    }
  }
  const angle=paused()?page:position;
+ // See-through pages show the title behind them, and turn solid under the pointer.
+ const glass=faceHover?1:.8;
  projects.forEach((card,i)=>{
    const d=wrapIndex(i-angle+projects.length/2)-projects.length/2,m=Math.abs(d);
    const theta=d*.45;
@@ -607,7 +610,7 @@ function paintWheel(position){
    const scale=1-.52*(1-Math.cos(theta));
    const wrap=clamp((2.5-m)*2);
    card.style.visibility='visible';
-   card.style.opacity=String((1-.20*m-.075*m*m)*wrap);
+   card.style.opacity=String((1-.20*m-.075*m*m)*wrap*glass);
    const depth=wrapIndex(i+angle+3)-2.5;
    const ghost=echoes[i];
    ghost.style.transform='translateY('+(depth*110)+'%) scale(.59,.87) rotateX('+(depth*15)+'deg)';
@@ -616,6 +619,15 @@ function paintWheel(position){
    card.style.transform='translateY('+y+'%) scale('+scale+') rotateX('+(-theta*180/Math.PI)+'deg)';
  });
 }
+// Stretch the title behind the wheel across the whole stage.
+function fitBackTitle(){
+ backTitle.style.fontSize='100px';
+ const range=document.createRange();
+ range.selectNodeContents(backTitle);
+ const width=range.getBoundingClientRect().width;
+ backTitle.style.fontSize=width?95*stage.clientWidth/width+'px':'';
+}
+window.addEventListener('resize',fitBackTitle);
 function syncLive(){
  runLive(visibleWheel&&!paused()&&!viewer.open&&!document.hidden?active:-1);
 }

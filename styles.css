@@ -700,3 +700,15 @@ body {isolation:isolate}
 @media(max-height:550px) {
  .wheel .wheel-stage {--drum:70svh}
 }
+
+/* Black frame and header on the wheel pages */
+.wheel .cards article,.wheel .cards article.current {border:4px solid #000}
+.page-strip,.current .page-strip {background:#000}
+.page-strip span {color:#b9c4ae}
+.current .page-strip span {color:var(--lime)}
+@media(min-width:901px) and (min-height:631px) {
+ /* Sit above the description so the larger title stays clear of it. */
+ .back-title {top:36%}
+}
+.wheel .cards article {transition:opacity .25s}
+.back-title {color:#e8efdc8c}
