@@ -628,7 +628,7 @@ function readWheel(){
  const dt=Math.min(48,Math.max(1,now-wheelTime));
  wheelTime=now;
  const running=visibleWheel&&autoEnabled&&!paused()&&!viewer.open&&!document.hidden&&!drag&&!indexHover&&!indexFocus&&!faceHover&&!deck.matches(':focus-visible')&&!deck.matches(':has(:focus-visible)');
- if(running){const advance=dt/4500;offset+=advance;displayed+=advance;}
+ if(running){const advance=dt/7000; // 7 seconds per cardoffset+=advance;displayed+=advance;}
  const target=targetTurn();
  if(Math.abs(target-displayed)<.035)autoTurn=false;
  if(easingFrame)cancelAnimationFrame(easingFrame);
