@@ -594,12 +594,15 @@ function paintWheel(position){
    const repo=one('.repo',current);
    sideRepo.hidden=!repo.href;
    if(repo.href)sideRepo.href=repo.href;
+   fitBackTitle();
    syncLive();
    if(!paused() && details.animate){
      details.animate([{opacity:.32,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
    }
  }
  const angle=paused()?page:position;
+ // Moving pages show the title behind them. They turn solid at each stop and under the pointer.
+ const glass=faceHover?1:.8+.2*clamp((.05-Math.abs(angle-Math.round(angle)))/.035);
  projects.forEach((card,i)=>{
    const d=wrapIndex(i-angle+projects.length/2)-projects.length/2,m=Math.abs(d);
    const theta=d*.45;
@@ -607,7 +610,7 @@ function paintWheel(position){
    const scale=1-.52*(1-Math.cos(theta));
    const wrap=clamp((2.5-m)*2);
    card.style.visibility='visible';
-   card.style.opacity=String((1-.20*m-.075*m*m)*wrap);
+   card.style.opacity=String((1-.20*m-.075*m*m)*wrap*glass);
    const depth=wrapIndex(i+angle+3)-2.5;
    const ghost=echoes[i];
    ghost.style.transform='translateY('+(depth*110)+'%) scale(.59,.87) rotateX('+(depth*15)+'deg)';
@@ -616,6 +619,23 @@ function paintWheel(position){
    card.style.transform='translateY('+y+'%) scale('+scale+') rotateX('+(-theta*180/Math.PI)+'deg)';
  });
 }
+// Stretch the title behind the wheel across the whole stage, clear of the description.
+function fitBackTitle(){
+ backTitle.style.fontSize='100px';
+ backTitle.style.top='';
+ const range=document.createRange();
+ range.selectNodeContents(backTitle);
+ const width=range.getBoundingClientRect().width;
+ if(!width){backTitle.style.fontSize='';return}
+ const size=95*stage.clientWidth/width;
+ backTitle.style.fontSize=size+'px';
+ const box=sideTitle.parentElement;
+ if(getComputedStyle(box).position!=='absolute')return;
+ // Capitals reach about .37em below the middle of the line.
+ const lowest=box.offsetTop-size*.37-14;
+ if(backTitle.offsetTop>lowest)backTitle.style.top=lowest+'px';
+}
+window.addEventListener('resize',fitBackTitle);
 function syncLive(){
  runLive(visibleWheel&&!paused()&&!viewer.open&&!document.hidden?active:-1);
 }
@@ -624,6 +644,22 @@ const wrapIndex=n=>((n%projects.length)+projects.length)%projects.length;
 let offset=0,autoTurn=false,autoEnabled=true,settleTimer;
 const targetTurn=()=>offset;
 let displayed=0, wheelTime=0, easingFrame=0;
+// Each page stops flat for STOP_MS, then the wheel glides to the next one over TRAVEL_MS.
+const STOP_MS=2000,TRAVEL_MS=10000;
+let stopLeft=STOP_MS;
+const glide=t=>t-.6*Math.sin(2*Math.PI*t)/(2*Math.PI);
+function advanceWheel(dt){
+ if(Math.abs(offset-displayed)>.0008)return;
+ if(stopLeft>0){stopLeft-=dt;return}
+ const from=Math.floor(offset+1e-6),done=offset-from;
+ // Find how far through the glide this position is, so it can resume from anywhere.
+ let low=0,high=1;
+ for(let i=0;i<24;i++){const mid=(low+high)/2;if(glide(mid)<done)low=mid;else high=mid}
+ const t=low+dt/TRAVEL_MS;
+ if(t>=1){offset=from+1;stopLeft=STOP_MS}
+ else offset=from+glide(t);
+ displayed=offset;
+}
 function readWheel(){
  queuedWheel=false;
 
@@ -631,7 +667,7 @@ function readWheel(){
  const dt=Math.min(250,Math.max(1,now-wheelTime));
  wheelTime=now;
  const running=visibleWheel&&autoEnabled&&!paused()&&!viewer.open&&!document.hidden&&!drag&&!indexHover&&!indexFocus&&!faceHover&&!deck.matches(':focus-visible')&&!deck.matches(':has(:focus-visible)');
- if(running){const advance=dt/12000;offset+=advance;displayed+=advance;}
+ if(running)advanceWheel(dt);
  const target=targetTurn();
  if(Math.abs(target-displayed)<.035)autoTurn=false;
  if(easingFrame)cancelAnimationFrame(easingFrame);
@@ -719,6 +755,7 @@ function turnTo(value,automatic=false){
  clearTimeout(settleTimer);
  autoTurn=automatic;
  offset=value;
+ stopLeft=STOP_MS;
  readWheel();
  scheduleTurn();
 }
@@ -748,7 +785,9 @@ function setFaceHover(value){
  faceHover=value;
  if(value&&!paused())startTour();else stopTour();
  if(value&&!drag&&!indexHover&&!autoTurn){
-   offset=displayed;
+   // Settle on the nearest page so it is flat while the pointer is on it.
+   offset=Math.round(displayed);
+   stopLeft=STOP_MS;
  }
  scheduleTurn();
 }
@@ -900,12 +939,13 @@ function installOrbit(){
  function position(){
    queued=false;
    const r=anchor.getBoundingClientRect();
-   const small=innerWidth<740;
-   const end=small?48:66;
-   const fraction=paused()?0:clamp((r.width*.36-r.top)/(r.width*.97));
+   // Fit the docked planet in the page margin. Without room for it, it stays in the intro.
+   const page=document.documentElement.clientWidth;
+   const end=Math.min(66,(page-Math.min(page*.88,1140))/2-14);
+   const fraction=paused()||innerWidth<=900?0:clamp((r.width*.36-r.top)/(r.width*.97));
    const t=fraction*fraction*(3-2*fraction);
    const size=r.width+(end-r.width)*t;
-   const x=(document.documentElement.clientWidth-end-12-r.left)*t;
+   const x=(page-end-8-r.left)*t;
    const y=(innerHeight-end-14-r.top)*t;
    sphere.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(size/(r.width||1))+')';
    sphere.style.setProperty('--links',clamp(1-t*2));
