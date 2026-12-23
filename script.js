@@ -587,7 +587,6 @@ function paintWheel(position){
    });
    const current=projects[page];
    backTitle.textContent=captions[page];
-   fitBackTitle();
    sideTitle.textContent=one('h3',current).textContent;
    sideCopy.textContent=one('p',current).textContent;
    sideTopics.textContent=topics[page];
@@ -595,6 +594,7 @@ function paintWheel(position){
    const repo=one('.repo',current);
    sideRepo.hidden=!repo.href;
    if(repo.href)sideRepo.href=repo.href;
+   fitBackTitle();
    syncLive();
    if(!paused() && details.animate){
      details.animate([{opacity:.32,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
@@ -619,13 +619,21 @@ function paintWheel(position){
    card.style.transform='translateY('+y+'%) scale('+scale+') rotateX('+(-theta*180/Math.PI)+'deg)';
  });
 }
-// Stretch the title behind the wheel across the whole stage.
+// Stretch the title behind the wheel across the whole stage, clear of the description.
 function fitBackTitle(){
  backTitle.style.fontSize='100px';
+ backTitle.style.top='';
  const range=document.createRange();
  range.selectNodeContents(backTitle);
  const width=range.getBoundingClientRect().width;
- backTitle.style.fontSize=width?95*stage.clientWidth/width+'px':'';
+ if(!width){backTitle.style.fontSize='';return}
+ const size=95*stage.clientWidth/width;
+ backTitle.style.fontSize=size+'px';
+ const box=sideTitle.parentElement;
+ if(getComputedStyle(box).position!=='absolute')return;
+ // Capitals reach about .37em below the middle of the line.
+ const lowest=box.offsetTop-size*.37-14;
+ if(backTitle.offsetTop>lowest)backTitle.style.top=lowest+'px';
 }
 window.addEventListener('resize',fitBackTitle);
 function syncLive(){
@@ -777,7 +785,9 @@ function setFaceHover(value){
  faceHover=value;
  if(value&&!paused())startTour();else stopTour();
  if(value&&!drag&&!indexHover&&!autoTurn){
-   offset=displayed;
+   // Settle on the nearest page so it is flat while the pointer is on it.
+   offset=Math.round(displayed);
+   stopLeft=STOP_MS;
  }
  scheduleTurn();
 }
@@ -929,12 +939,13 @@ function installOrbit(){
  function position(){
    queued=false;
    const r=anchor.getBoundingClientRect();
-   const small=innerWidth<740;
-   const end=small?48:66;
-   const fraction=paused()?0:clamp((r.width*.36-r.top)/(r.width*.97));
+   // Fit the docked planet in the page margin. Without room for it, it stays in the intro.
+   const page=document.documentElement.clientWidth;
+   const end=Math.min(66,(page-Math.min(page*.88,1140))/2-14);
+   const fraction=paused()||innerWidth<=900?0:clamp((r.width*.36-r.top)/(r.width*.97));
    const t=fraction*fraction*(3-2*fraction);
    const size=r.width+(end-r.width)*t;
-   const x=(document.documentElement.clientWidth-end-12-r.left)*t;
+   const x=(page-end-8-r.left)*t;
    const y=(innerHeight-end-14-r.top)*t;
    sphere.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(size/(r.width||1))+')';
    sphere.style.setProperty('--links',clamp(1-t*2));
